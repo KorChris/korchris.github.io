@@ -316,3 +316,9 @@
   border-radius: 2px;
   font-weight: 700;
 }
+
+/* 홈 화면의 자동 Posts h1 및 본문 내 중복 h1이 있을 때 상단 첫 번째 자동 h1 숨김 */
+.md-content__inner:has(.angelo-home-feed) > h1:first-of-type,
+.md-content__inner:has(h1:nth-of-type(2)) > h1:first-of-type {
+  display: none;
+}

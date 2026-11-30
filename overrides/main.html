@@ -1,0 +1,320 @@
+{% extends "base.html" %}
+
+{% block header %}
+<header class="md-header custom-header" data-md-component="header">
+  <nav class="md-header__inner md-grid custom-header__inner" aria-label="Header">
+    <a href="{{ config.site_url | default(nav.homepage.url, true) | url }}" class="custom-brand">
+      <span class="custom-brand__icon">
+        {% include ".icons/" ~ config.theme.icon.logo ~ ".svg" %}
+      </span>
+      <span class="custom-brand__text">KorChris — 기술 정리노트</span>
+    </a>
+
+    <div class="custom-nav">
+      <a href="{{ 'about/' | url }}" class="custom-nav__link">About</a>
+      <a href="{{ 'projects/' | url }}" class="custom-nav__link">Projects</a>
+      <a href="{{ 'projects/ai-security-lab/' | url }}" class="custom-nav__link">AI Security Lab</a>
+      <a href="{{ 'archive/' | url }}" class="custom-nav__link">Archive</a>
+
+      <button type="button" class="custom-icon-btn" id="step1-search-btn" title="검색" aria-label="검색">
+        {% include ".icons/material/magnify.svg" %}
+      </button>
+
+      {% if config.theme.palette %}
+        <form class="md-header__option custom-palette" data-md-component="palette">
+          {% for option in config.theme.palette %}
+            {% set scheme = option.scheme | d("default", true) %}
+            <input class="md-option" data-md-color-media="{{ option.media }}" data-md-color-scheme="{{ scheme | replace(' ', '-') }}" data-md-color-primary="{{ option.primary | d('', true) | replace(' ', '-') }}" data-md-color-accent="{{ option.accent | d('', true) | replace(' ', '-') }}" aria-label="{{ option.toggle.name }}" type="radio" name="__palette" id="__palette_{{ loop.index }}">
+            {% if option.toggle %}
+              <label class="custom-icon-btn" title="{{ option.toggle.name }}" for="__palette_{{ loop.index0 or loop.length }}" hidden>
+                {% include ".icons/" ~ option.toggle.icon ~ ".svg" %}
+              </label>
+            {% endif %}
+          {% endfor %}
+        </form>
+      {% endif %}
+    </div>
+  </nav>
+</header>
+
+<div id="angelo-search-modal" class="angelo-search-modal" style="display: none;" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="angelo-search-modal__inner" id="angelo-search-modal-inner">
+    <div class="angelo-search-modal__title">Search</div>
+    <div class="angelo-search-modal__bar" id="angelo-search-bar">
+      <input
+        type="text"
+        id="angelo-search-input"
+        class="angelo-search-modal__input"
+        placeholder="검색어를 입력하세요 (예: PCCP, MNIST, 보안, Python...)"
+        autocomplete="off"
+      />
+      <button type="button" class="angelo-search-modal__cancel" id="angelo-cancel-search">Cancel</button>
+    </div>
+    <div class="angelo-search-modal__results" id="angelo-search-results"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  let searchDocs = null;
+  let loadingPromise = null;
+
+  const rawBase = "{{ base_url | url }}";
+  const cleanBase = rawBase === "." || rawBase === "./" ? "" : rawBase.replace(/\/+$/, "");
+  const indexUrl = (cleanBase ? cleanBase : "") + "/search/search_index.json";
+
+  function resolveHref(loc) {
+    const cleanLoc = String(loc || "").replace(/^\/+/, "");
+    return (cleanBase ? cleanBase + "/" : "") + cleanLoc;
+  }
+
+  function ensureIndexLoaded() {
+    if (Array.isArray(searchDocs)) return Promise.resolve(searchDocs);
+    if (loadingPromise) return loadingPromise;
+    loadingPromise = fetch(indexUrl)
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        searchDocs = Array.isArray(data.docs) ? data.docs : [];
+        return searchDocs;
+      })
+      .catch(function () {
+        searchDocs = [];
+        return searchDocs;
+      })
+      .finally(function () {
+        loadingPromise = null;
+      });
+    return loadingPromise;
+  }
+
+  function stripHtml(str) {
+    return String(str || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  }
+
+  function highlightText(plainText, rawQuery) {
+    const safeText = escapeHtml(plainText || "");
+    const q = String(rawQuery || "").trim();
+    if (!q) return safeText;
+    const re = new RegExp("(" + escapeRegExp(escapeHtml(q)) + ")", "gi");
+    return safeText.replace(re, '<mark class="angelo-search-highlight">$1</mark>');
+  }
+
+  function computeMatches(docs, rawQuery) {
+    const q = String(rawQuery || "").trim().toLowerCase();
+    if (!q) return [];
+    const matches = [];
+    const seenBasePages = new Set();
+
+    for (const doc of docs) {
+      const title = String(doc.title || "").trim();
+      const text = stripHtml(doc.text || "");
+      const loc = String(doc.location || "").trim();
+      if (!title && !text) continue;
+
+      const baseLoc = loc.split("#")[0];
+      // 홈 및 목록 인덱스 페이지 제외 (개별 포스트/문서 위주 검색)
+      if (
+        baseLoc === "" ||
+        baseLoc === "index.html" ||
+        baseLoc === "./" ||
+        baseLoc === "archive/" ||
+        baseLoc === "archive/index.html" ||
+        baseLoc === "projects/" ||
+        baseLoc === "projects/index.html"
+      ) {
+        continue;
+      }
+
+      const haystack = (title + " " + text).toLowerCase();
+      if (haystack.includes(q)) {
+        const pageHref = resolveHref(baseLoc);
+        if (seenBasePages.has(pageHref)) continue;
+        seenBasePages.add(pageHref);
+
+        const idx = text.toLowerCase().indexOf(q);
+        let snippet = "";
+        if (idx >= 0) {
+          const start = Math.max(0, idx - 45);
+          const end = Math.min(text.length, idx + q.length + 95);
+          snippet = (start > 0 ? "..." : "") + text.slice(start, end) + (end < text.length ? "..." : "");
+        } else {
+          snippet = text.slice(0, 130) + (text.length > 130 ? "..." : "");
+        }
+
+        const titleMatch = title.toLowerCase().includes(q) ? 1 : 0;
+        matches.push({ title: title || baseLoc, href: pageHref, snippet: snippet, score: titleMatch });
+      }
+    }
+
+    matches.sort(function (a, b) {
+      return b.score - a.score;
+    });
+    return matches.slice(0, 12);
+  }
+
+  function renderMatches(matches, rawQuery) {
+    const resultsEl = document.getElementById("angelo-search-results");
+    if (!resultsEl) return;
+
+    const trimmed = String(rawQuery || "").trim();
+    if (!trimmed) {
+      resultsEl.innerHTML = "";
+      return;
+    }
+
+    if (!matches || matches.length === 0) {
+      resultsEl.innerHTML = '<div class="angelo-search-empty">검색결과가 없습니다.</div>';
+      return;
+    }
+
+    resultsEl.innerHTML = matches.map(function (m, idx) {
+      const firstCls = idx === 0 ? " angelo-search-item--first" : "";
+      return (
+        '<a class="angelo-search-item' + firstCls + '" href="' + m.href + '">' +
+          '<div class="angelo-search-item__title">' + highlightText(m.title, trimmed) + '</div>' +
+          (m.snippet ? '<div class="angelo-search-item__snippet">' + highlightText(m.snippet, trimmed) + '</div>' : '') +
+        '</a>'
+      );
+    }).join("");
+  }
+
+  function runSearchAndRender(rawQuery) {
+    const trimmed = String(rawQuery || "").trim();
+    if (!trimmed) {
+      renderMatches([], "");
+      return Promise.resolve([]);
+    }
+    return ensureIndexLoaded().then(function (docs) {
+      const matches = computeMatches(docs, trimmed);
+      renderMatches(matches, trimmed);
+      return matches;
+    });
+  }
+
+  function openFirstResultImmediately(rawQuery) {
+    const firstLink = document.querySelector("#angelo-search-results a.angelo-search-item");
+    if (firstLink) {
+      const href = firstLink.getAttribute("href") || firstLink.href;
+      if (href) {
+        window.location.href = href;
+        return true;
+      }
+    }
+
+    const trimmed = String(rawQuery || "").trim();
+    if (!trimmed) return false;
+
+    if (Array.isArray(searchDocs)) {
+      const matches = computeMatches(searchDocs, trimmed);
+      renderMatches(matches, trimmed);
+      if (matches.length > 0 && matches[0].href) {
+        window.location.href = matches[0].href;
+        return true;
+      }
+    } else {
+      ensureIndexLoaded().then(function (docs) {
+        const matches = computeMatches(docs, trimmed);
+        renderMatches(matches, trimmed);
+        if (matches.length > 0 && matches[0].href) {
+          window.location.href = matches[0].href;
+        }
+      });
+    }
+    return false;
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    const openBtn = document.getElementById("step1-search-btn");
+    const modal = document.getElementById("angelo-search-modal");
+    const modalInner = document.getElementById("angelo-search-modal-inner");
+    const input = document.getElementById("angelo-search-input");
+    const cancelBtn = document.getElementById("angelo-cancel-search");
+
+    if (!openBtn || !modal || !cancelBtn || !input) return;
+
+    ensureIndexLoaded();
+
+    function openModal() {
+      modal.style.display = "block";
+      if (input.value.trim()) {
+        runSearchAndRender(input.value);
+      }
+      setTimeout(function () {
+        input.focus();
+      }, 15);
+    }
+
+    function closeModal() {
+      modal.style.display = "none";
+      input.value = "";
+      input.blur();
+      renderMatches([], "");
+    }
+
+    openBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      openModal();
+    });
+
+    cancelBtn.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeModal();
+    });
+
+    input.addEventListener("input", function () {
+      runSearchAndRender(input.value);
+    });
+
+    window.addEventListener("keydown", function (e) {
+      const isEnter = e.key === "Enter" || e.keyCode === 13;
+      const modalVisible = modal && modal.style.display !== "none";
+      const activeIsSearch = document.activeElement === input;
+      if (isEnter && modalVisible && activeIsSearch) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === "function") {
+          e.stopImmediatePropagation();
+        }
+        const firstLink = document.querySelector("#angelo-search-results a.angelo-search-item");
+        if (firstLink) {
+          const target = firstLink.getAttribute("href") || firstLink.href;
+          if (target) {
+            window.location.assign(new URL(target, window.location.href).href);
+          }
+        }
+      }
+    }, true);
+
+    modal.addEventListener("click", function (e) {
+      if (e.target === modal || e.target === modalInner) {
+        closeModal();
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && modal.style.display !== "none") {
+        e.preventDefault();
+        closeModal();
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

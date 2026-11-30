@@ -129,3 +129,127 @@
     
   </div>
 </article>
+<div id="angelo-pagination" class="angelo-pagination" aria-label="Post pagination"></div>
+
+<script>
+(function () {
+  const PER_PAGE = 8;
+
+  function initFeedPagination() {
+    const feedMarker = document.querySelector(".angelo-home-feed");
+    const pagerEl = document.getElementById("angelo-pagination");
+    if (!feedMarker || !pagerEl) return;
+
+    const container = feedMarker.parentElement;
+    if (!container) return;
+
+    const posts = Array.from(container.querySelectorAll("article.post-item"));
+    if (posts.length <= PER_PAGE) {
+      pagerEl.style.display = "none";
+      return;
+    }
+
+    const totalPages = Math.ceil(posts.length / PER_PAGE);
+
+    function getInitialPage() {
+      const m = (window.location.hash || "").match(/page=(\d+)/);
+      if (!m) return 1;
+      const p = parseInt(m[1], 10);
+      return p >= 1 && p <= totalPages ? p : 1;
+    }
+
+    let currentPage = getInitialPage();
+
+    function render(page, shouldScroll) {
+      currentPage = Math.max(1, Math.min(totalPages, page));
+      const start = (currentPage - 1) * PER_PAGE;
+      const end = start + PER_PAGE;
+
+      posts.forEach(function (post, idx) {
+        post.style.display = idx >= start && idx < end ? "" : "none";
+      });
+
+      const nextHash = currentPage === 1 ? "" : "#page=" + currentPage;
+      if (window.location.hash !== nextHash) {
+        history.replaceState(null, "", nextHash || window.location.pathname + window.location.search);
+      }
+
+      const buttons = [];
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "angelo-pagination__btn";
+      prevBtn.textContent = "‹";
+      prevBtn.disabled = currentPage === 1;
+      prevBtn.setAttribute("aria-label", "이전 페이지");
+      prevBtn.addEventListener("click", function () {
+        render(currentPage - 1, true);
+      });
+      buttons.push(prevBtn);
+
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "angelo-pagination__btn" + (p === currentPage ? " is-active" : "");
+          btn.textContent = String(p);
+          btn.setAttribute("aria-label", p + "페이지");
+          if (p === currentPage) {
+            btn.setAttribute("aria-current", "page");
+          }
+          btn.addEventListener("click", function () {
+            render(p, true);
+          });
+          buttons.push(btn);
+        } else if (
+          (p === 2 && currentPage > 3) ||
+          (p === totalPages - 1 && currentPage < totalPages - 2)
+        ) {
+          const dot = document.createElement("span");
+          dot.className = "angelo-pagination__dot";
+          dot.textContent = "·";
+          buttons.push(dot);
+        }
+      }
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "angelo-pagination__btn";
+      nextBtn.textContent = "›";
+      nextBtn.disabled = currentPage === totalPages;
+      nextBtn.setAttribute("aria-label", "다음 페이지");
+      nextBtn.addEventListener("click", function () {
+        render(currentPage + 1, true);
+      });
+      buttons.push(nextBtn);
+
+      const summary = document.createElement("div");
+      summary.className = "angelo-pagination__summary";
+      summary.textContent =
+        "Page " + currentPage + " of " + totalPages + " · Total " + posts.length + " posts";
+
+      pagerEl.innerHTML = "";
+      buttons.forEach(function (el) {
+        pagerEl.appendChild(el);
+      });
+      pagerEl.appendChild(summary);
+
+      if (shouldScroll) {
+        container.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    window.addEventListener("hashchange", function () {
+      render(getInitialPage(), false);
+    });
+
+    render(currentPage, false);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initFeedPagination);
+  } else {
+    initFeedPagination();
+  }
+})();
+</script>

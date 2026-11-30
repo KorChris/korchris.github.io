@@ -1,0 +1,42 @@
+site_name: KorChris — AI Security & Engineering Portfolio
+site_url: https://korchris.github.io/
+repo_url: https://github.com/KorChris/korchris.github.io
+repo_name: KorChris/korchris.github.io
+
+theme:
+  name: material
+  language: ko
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: 다크 모드로 전환
+    - scheme: slate
+      primary: indigo
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: 라이트 모드로 전환
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Home: index.md
+  - AI Security Lab:
+      - Overview: projects/ai-security-lab.md
+  - Study Notes:
+      - Roadmap: notes/roadmap.md
+
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - tables
+  - admonition

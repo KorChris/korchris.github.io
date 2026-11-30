@@ -33,6 +33,8 @@ nav:
       - Overview: projects/ai-security-lab.md
   - Study Notes:
       - Roadmap: notes/roadmap.md
+  - Archive:
+      - All Posts: archive/index.md
 
 markdown_extensions:
   - pymdownx.highlight:

@@ -35,6 +35,10 @@ nav:
 
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/korchris.css
+
+extra_javascript:
+  - javascripts/korchris.js
 
 markdown_extensions:
   - pymdownx.highlight:

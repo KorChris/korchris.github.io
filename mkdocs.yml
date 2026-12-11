@@ -24,6 +24,8 @@ theme:
         name: 라이트 모드로 전환
   features:
     - navigation.top
+    - navigation.tracking
+    - navigation.expand
     - content.code.copy
 
 nav:

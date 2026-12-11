@@ -1,21 +1,138 @@
 /* ============================================================
    KorChris 기술 정리노트 — Material for MkDocs 커스텀 스타일
-   (충돌 없는 부분만 적용, 2026-12-11)
-   들어간 것: 코드 스타일, 선수 지식/정리 박스, 읽기 진행 바
-   빼 둔 것: 본문 폭·제목 크기·헤더·목차·글 목록 — 기존 extra.css와
-   겹쳐서 제외. 사이드바는 숨긴 채로 유지.
+   원본 디자인: 흰 바탕 + 검은 본문 + 빨강(#c81e1e) 강조,
+   좁은 중앙 읽기 폭, 커리큘럼식 왼쪽 목차, 텍스트 중심 글 목록
    적용: mkdocs.yml 의 extra_css 에 stylesheets/korchris.css 추가
    ============================================================ */
 
 :root {
   --korchris-red: #c81e1e;
   --korchris-red-dark: #9f1414;
+  --korchris-ink: #111;
+  --korchris-body: #222;
+  --korchris-muted: #6b6b6b;
+  --korchris-faint: #9a9a9a;
   --korchris-line: #e5e5e5;
+  --korchris-header: #f4f4f4;
+  --korchris-pill: #f0f0f0;
   --korchris-box: #f7f7f7;
 }
 
+/* ---------- 기본: 좁은 읽기 폭, 넓은 줄 간격 ---------- */
+.md-typeset {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--korchris-body);
+  word-break: keep-all;
+}
+.md-content__inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
 ::selection {
   background: #f6d5d5;
+}
+
+/* ---------- 헤더: 옅은 회색 바탕 + 검은 글씨 ---------- */
+.md-header {
+  background-color: var(--korchris-header);
+  color: var(--korchris-ink);
+  box-shadow: none;
+  border-bottom: 1px solid #ececec;
+}
+.md-header__title,
+.md-header__button,
+.md-header__topic,
+.md-tabs__link {
+  color: var(--korchris-ink);
+}
+.md-header__button:hover {
+  color: var(--korchris-red);
+  opacity: 1;
+}
+.md-tabs {
+  background-color: var(--korchris-header);
+  color: var(--korchris-ink);
+  box-shadow: none;
+  border-bottom: 1px solid #ececec;
+}
+.md-tabs__link--active,
+.md-tabs__link:hover {
+  color: var(--korchris-red);
+}
+.md-search__input {
+  background-color: #fff;
+  color: var(--korchris-ink);
+}
+.md-search__input::placeholder {
+  color: var(--korchris-faint);
+}
+
+/* ---------- 제목 위계 ---------- */
+.md-typeset h1 {
+  font-size: 36px;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  color: var(--korchris-ink);
+  margin-bottom: 18px;
+}
+.md-typeset h2 {
+  font-size: 25px;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+  color: var(--korchris-ink);
+  margin-top: 46px;
+}
+.md-typeset h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--korchris-ink);
+  margin-top: 32px;
+}
+.md-typeset a {
+  color: var(--korchris-red);
+}
+.md-typeset a:hover {
+  color: var(--korchris-red-dark);
+}
+.md-typeset strong {
+  color: var(--korchris-ink);
+}
+
+/* ---------- 왼쪽 목차(커리큘럼): 현재 글은 빨강 + 왼쪽 선 ---------- */
+.md-nav__link {
+  color: #555;
+  font-size: 13.5px;
+  line-height: 1.5;
+  border-left: 2px solid var(--korchris-line);
+  padding-left: 12px;
+}
+.md-nav__link:hover {
+  color: var(--korchris-ink);
+  border-left-color: #bbb;
+}
+.md-nav__link--active,
+.md-nav__link--active:hover {
+  color: var(--korchris-red);
+  font-weight: 700;
+  border-left-color: var(--korchris-red);
+}
+.md-nav__title {
+  color: var(--korchris-faint);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+/* ---------- 오른쪽 목차(TOC): 같은 규칙 ---------- */
+.md-nav--secondary .md-nav__link {
+  color: #666;
+}
+.md-nav--secondary .md-nav__link--active {
+  color: var(--korchris-red);
+  font-weight: 700;
+  border-left-color: var(--korchris-red);
 }
 
 /* ---------- 코드: 옅은 배경, 인라인 코드는 진한 빨강 ---------- */
@@ -48,6 +165,7 @@
 .summary-box h2 {
   margin: 0 0 8px;
   font-size: 16px;
+  color: var(--korchris-ink);
 }
 .prereq p,
 .summary-box p {
@@ -66,6 +184,75 @@
   margin: 3px 0;
 }
 
+/* ---------- 블로그 글 목록(blog 플러그인): 카드 대신 텍스트 목록 ---------- */
+.md-post--excerpt {
+  border: none;
+  box-shadow: none;
+  border-bottom: 1px solid var(--korchris-line);
+  padding: 44px 0 34px;
+  margin: 0;
+}
+.md-post--excerpt:first-of-type {
+  padding-top: 52px;
+}
+.md-post__title,
+.md-post--excerpt .md-post__title {
+  font-size: 33px;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+  color: var(--korchris-ink);
+}
+.md-post__title a:hover {
+  color: var(--korchris-red-dark);
+}
+.md-post__excerpt {
+  font-size: 15.5px;
+  line-height: 1.78;
+  color: #2b2b2b;
+}
+.md-post__action,
+.md-post__action a {
+  color: var(--korchris-red);
+  font-weight: 600;
+  font-size: 15px;
+}
+.md-post__action a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- 태그: 옅은 회색 알약 ---------- */
+.md-tag {
+  background: var(--korchris-pill);
+  color: #333;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+}
+.md-tag:hover {
+  background: #e4e4e4;
+  color: var(--korchris-red-dark);
+}
+
+/* ---------- 푸터: 옅은 회색 ---------- */
+.md-footer {
+  background-color: #fafafa;
+  color: var(--korchris-muted);
+}
+.md-footer-meta {
+  background-color: #fafafa;
+}
+.md-footer-meta__inner a,
+.md-footer__link {
+  color: var(--korchris-muted);
+}
+.md-footer-meta__inner a:hover {
+  color: var(--korchris-red);
+}
+
 /* ---------- 읽기 진행 바 (JS가 주입) ---------- */
 #korchris-progress {
   position: fixed;
@@ -75,4 +262,20 @@
   width: 0;
   background: var(--korchris-red);
   z-index: 60;
+}
+
+@media (max-width: 640px) {
+  .md-typeset h1 {
+    font-size: 28px;
+  }
+  .md-typeset h2 {
+    font-size: 22px;
+  }
+  .md-post__title,
+  .md-post--excerpt .md-post__title {
+    font-size: 25px;
+  }
+  .md-post--excerpt {
+    padding: 34px 0 28px;
+  }
 }

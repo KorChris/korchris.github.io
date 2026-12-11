@@ -227,7 +227,7 @@
   background: var(--korchris-pill);
   color: #333;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   padding: 8px 14px;
   border-radius: 999px;
   border: none;
@@ -235,6 +235,26 @@
 .md-tag:hover {
   background: #e4e4e4;
   color: var(--korchris-red-dark);
+}
+
+/* ---------- 글 목록 태그/더 보기: 커스텀 피드(.post-item)용 ----------
+   .md-tag/.md-post__action 규칙은 이 목록에 닿지 않아서,
+   기존 extra.css의 .post-tag(얇고 작음)가 그대로 남아 있었다. */
+.post-item .post-tag,
+.md-typeset .post-item .post-tag {
+  background: var(--korchris-pill);
+  color: #333;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 13px;
+  border-radius: 999px;
+  line-height: 1.4;
+}
+.post-item .post-readmore,
+.md-typeset .post-item .post-readmore {
+  color: var(--korchris-red);
+  font-weight: 700;
+  font-size: 15px;
 }
 
 /* ---------- 푸터: 옅은 회색 ---------- */

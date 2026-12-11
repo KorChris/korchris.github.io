@@ -1,4 +1,4 @@
-# 24-Week Learning Roadmap (2026.12.01 ~ 2027.05.17)
+# 24-Week Learning Roadmap (2026.12.12 ~ 2027.05.28)
 
 1. **Phase 1 (Weeks 1–5):** 운영체제, Linux 권한·프로세스, 네트워크(TCP/IP, DNS, HTTP/TLS)
 2. **Phase 2 (Weeks 6–10):** 웹 애플리케이션·FastAPI 보안, OWASP, 암호학·인증서

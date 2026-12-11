@@ -279,3 +279,21 @@
     padding: 34px 0 28px;
   }
 }
+
+/* ---------- 글 목록 제목: 커스텀 피드(.post-item)라서 별도 규칙 필요 ----------
+   기존 extra.css의 .post-item h3(1.2rem)가 그대로 남아 있어서,
+   위의 .md-post__title 규칙은 이 목록에 닿지 않았다. */
+.post-item h3,
+.md-typeset .post-item h3 {
+  font-size: 33px;
+  line-height: 1.32;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+
+@media (max-width: 640px) {
+  .post-item h3,
+  .md-typeset .post-item h3 {
+    font-size: 25px;
+  }
+}

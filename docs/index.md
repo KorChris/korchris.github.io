@@ -2,7 +2,8 @@
   <div class="post-tags"><span class="post-tag">진행 중인 프로젝트</span></div>
   <h3 id="ai-security-lab-featured"><a href="projects/ai-security-lab/">AI Security Lab</a></h3>
   <p>2026년 12월 12일에 시작한 24주 보안 학습 프로젝트입니다. Linux와 네트워크 기초부터 AI 보안까지, 직접 만든 도구와 실습 결과를 기록합니다.</p>
-  <a class="post-readmore" href="projects/ai-security-lab/">프로젝트 소개 보기</a>
+  <p><strong>최신 기록:</strong> 12월 12일 · DAY 1 완료 (OS 기초와 Linux 파일 권한)</p>
+  <a class="post-readmore" href="projects/ai-security-lab/#learning-log">학습 기록 보기</a>
 </section>
 
 <div class="angelo-home-feed"></div>

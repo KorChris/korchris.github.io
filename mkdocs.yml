@@ -51,3 +51,6 @@ markdown_extensions:
   - tables
   - admonition
   - attr_list
+
+hooks:
+  - hooks/learning_log.py
